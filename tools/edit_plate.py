@@ -10,11 +10,11 @@ names = {p["id"]: p["name"] for p in json.load(open(os.path.join(os.path.dirname
 FD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "fonts")
 FONT_CSS = re.sub(r"url\(/fonts/([^)]+)\)", lambda m: "url(data:font/woff2;base64,%s)" % base64.b64encode(open(os.path.join(FD, m.group(1)), "rb").read()).decode(),
                   open(os.path.join(FD, "fonts.css")).read())
-THINK_TARGET, WRITE_TARGET = 8.0, 4.0
+THINK_SPEED, WRITE_SPEED = 7, 2   # fixed factors, stated in the captions
 
 order = ["plate"] + [k for k in mk["steps"] if k != "plate"]
 segs = [(mk.get("photo", 0) + 0.8, mk["click"] + 1.0, 1, "intro")]  # start on the loaded photo
-labels = {"intro": "One photo, three people. Ling Sante 3.1 Air VL checks the plate for each of them."}
+labels = {"intro": "One photo, three people. Ling Sante 3.1 Air VL checks the plate for each of them."}  # noqa
 cur = mk["click"] + 1.0
 for i, k in enumerate(order):
     st = mk["steps"][k]
@@ -22,9 +22,9 @@ for i, k in enumerate(order):
     w = st.get("writing") or st.get("done") or st.get("failed")
     end = st.get("done") or st.get("failed") or mk["done"]
     if w - cur > 1:
-        f = max(2, round((w - cur) / THINK_TARGET)); segs.append((cur, w, f, f"t{i}")); labels[f"t{i}"] = f"{who} · thinking, shown {f}× faster"
+        f = THINK_SPEED; segs.append((cur, w, f, f"t{i}")); labels[f"t{i}"] = f"{who} · thinking, shown {f}× faster"
     if end - w > 1:
-        f = max(1, round((end - w) / WRITE_TARGET)); segs.append((w, end, f, f"w{i}" if f > 1 else None)); labels[f"w{i}"] = f"{who} · writing, shown {f}× faster"
+        f = WRITE_SPEED; segs.append((w, end, f, f"w{i}" if f > 1 else None)); labels[f"w{i}"] = f"{who} · writing, shown {f}× faster"
     cur = end
 segs.append((cur, mk["end"] - 0.3, 1, None))
 segs = [s for s in segs if s[1] - s[0] > 0.2]

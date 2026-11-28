@@ -83,7 +83,8 @@ section+section{margin-top:26px}
 
 /* foods */
 .foods{list-style:none;margin:0;padding:0;counter-reset:f}
-.food{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 10px;padding:11px 0;border-bottom:1px solid var(--line-2);animation:fadein .4s}
+.food{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 10px;padding:11px 0;border-bottom:1px solid var(--line-2)}
+.food.new,.flag.new,.good li.new{animation:fadein .45s ease-out both}
 .food .n{grid-row:span 2;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--sheet);font:600 12px/24px var(--mono);text-align:center;margin-top:1px}
 .food .name{font-weight:600;border:1px solid transparent;border-radius:7px;padding:1px 5px;margin-left:-6px;background:transparent;min-width:0;width:100%}
 .food .name:hover{border-color:var(--line)} .food .name:focus{outline:none;border-color:var(--yes);background:var(--sheet)}
@@ -118,7 +119,8 @@ section+section{margin-top:26px}
 
 /* verdicts */
 .verdicts{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:16px;margin-top:6px}
-.card{border:1px solid var(--line);border-radius:18px;background:var(--sheet);overflow:hidden;animation:fadein .4s;display:flex;flex-direction:column}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--sheet);overflow:hidden;display:flex;flex-direction:column;transition:background-color .4s}
+.card .band{transition:background-color .5s}
 .card .band{padding:16px 18px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;border-bottom:1px solid var(--line-2)}
 .card .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 15px var(--serif);color:var(--sheet)}
 .card .who{font-weight:600} .card .who small{display:block;font-weight:400;color:var(--muted);font-size:12px}
@@ -131,7 +133,7 @@ section+section{margin-top:26px}
 .card .head{grid-column:1/-1;margin:4px 0 0;font:500 16.5px/1.35 var(--serif);text-wrap:pretty}
 .card.pending .verdict b{color:var(--muted);font-style:italic;font-weight:400}
 .flags{list-style:none;margin:0;padding:6px 18px 4px}
-.flag{display:grid;grid-template-columns:22px 1fr;gap:2px 8px;padding:11px 0;border-bottom:1px solid var(--line-2);animation:fadein .4s}
+.flag{display:grid;grid-template-columns:22px 1fr;gap:2px 8px;padding:11px 0;border-bottom:1px solid var(--line-2)}
 .flag:last-child{border-bottom:0}
 .flag .ic{width:20px;height:20px;border-radius:50%;margin-top:1px;display:grid;place-items:center;font:700 12px/1 var(--sans);color:var(--sheet)}
 .flag.avoid .ic{background:var(--no)} .flag.limit .ic{background:var(--adj)} .flag.ok .ic{background:var(--yes)}
@@ -489,14 +491,28 @@ $("samples").onclick = e => { const b = e.target.closest(".chip"); if (b && !bus
 const N = ["kcal","carbs_g","sugar_g","fiber_g","protein_g","fat_g","sodium_mg","potassium_mg"];
 const NLAB = {kcal: ["kcal",""], carbs_g: ["carbs","g"], sugar_g: ["sugar","g"], fiber_g: ["fibre","g"], protein_g: ["protein","g"], fat_g: ["fat","g"], sodium_mg: ["sodium","mg"], potassium_mg: ["potassium","mg"]};
 let foodIdx = {};
+const seenItems = new Set();   // items already shown once: they don't animate in again on a re-render
+// replace an element's content only if it changed (avoids flicker and keeps focus/selection)
+function setHTML(el, html){ if (el._h !== html){ el._h = html; el.innerHTML = html; } }
+function patchKids(box, list){   // list of [key, html]: update only the children that changed
+  const kids = [...box.children];
+  if (kids.length !== list.length || kids.some((k, i) => k.dataset.key !== list[i][0])){
+    box.innerHTML = ""; for (const [key, html] of list){ const t = document.createElement("template"); t.innerHTML = html.trim(); const el = t.content.firstElementChild; el.dataset.key = key; el._h = html; box.appendChild(el); }
+    return;
+  }
+  list.forEach(([key, html], i) => { const old = kids[i]; if (old._h === html) return;
+    const t = document.createElement("template"); t.innerHTML = html.trim(); const el = t.content.firstElementChild; el.dataset.key = key; el._h = html; old.replaceWith(el); });
+}
 function renderFoods(r, opts = {}){
   const foods = (r?.foods || []).filter(f => f && f.name);
   foodIdx = {}; foods.forEach((f, i) => foodIdx[f.id] = i + 1);
   if (!foods.length){ $("foods").innerHTML = `<li class="hint" style="padding:10px 0;text-align:left">${opts.reading ? "Looking at the plate…" : "The foods the model sees will appear here. Tap a name to correct it."}</li>`; $("totals").hidden = true; $("fcount").textContent = ""; $("caveats").innerHTML = ""; $("fix").classList.remove("on"); return; }
-  $("foods").innerHTML = foods.map((f, i) => `<li class="food"><span class="n">${i + 1}</span>
+  const html = foods.map((f, i) => { const key = f.id + "|" + f.name, isNew = !seenItems.has("food:" + key); seenItems.add("food:" + key);
+    return `<li class="food${isNew ? " new" : ""}"><span class="n">${i + 1}</span>
       <input class="name" data-id="${esc(f.id)}" value="${esc(f.name)}" data-orig="${esc(f.name)}" aria-label="Food ${i + 1} name" ${busy ? "disabled" : ""}>
       <span class="kc">${f.nutrients?.kcal != null ? fmt(f.nutrients.kcal) + " kcal" : ""}</span>
-      <span class="sub"><span class="conf ${esc(f.confidence)}">${esc(f.confidence || "")}</span>${esc(f.portion)}${f.seen ? " · " + esc(f.seen) : ""}</span></li>`).join("");
+      <span class="sub"><span class="conf ${esc(f.confidence)}">${esc(f.confidence || "")}</span>${esc(f.portion)}${f.seen ? " · " + esc(f.seen) : ""}</span></li>`; }).join("");
+  setHTML($("foods"), html);
   $("fcount").textContent = `${foods.length} item${foods.length === 1 ? "" : "s"}`;
   const tot = Object.fromEntries(N.map(k => [k, foods.reduce((a, f) => a + (Number(f.nutrients?.[k]) || 0), 0)]));
   $("totals").hidden = false;
@@ -535,11 +551,11 @@ function renderAnalysis(){
   el.hidden = false;
   const s = stepState(st), plate = st.result || (st.content && parsePartial(st.content)) || {};
   el.className = "analysis s-" + s;
-  el.innerHTML = `<div class="stephead"><span class="num">1</span><span class="ttl">${st.corrected ? "Your corrected foods" : "Reading the plate"}</span>
-      <span class="sstate">${STLAB[s]}${st.start != null ? ` <time data-step="plate">${stepTime(st)}</time>` : ""}</span></div>
+  setHTML(el, `<div class="stephead"><span class="num">1</span><span class="ttl">${st.corrected ? "Your corrected foods" : "Reading the plate"}</span>
+      <span class="sstate">${STLAB[s]}${st.start != null ? ` <time data-step="plate">${st.end != null ? stepTime(st) : ""}</time>` : ""}</span></div>
     ${s === "thinking" || s === "writing" ? `<p class="lead">${s === "writing" ? "Listing the foods…" : "What it's looking at"}</p><div class="thought${s === "writing" ? " idle" : ""}"><div id="th-plate"></div></div>` : ""}
     ${plate.summary ? `<p class="summary">${esc(plate.summary)}</p>` : ""}
-    ${st.reasoning && (s === "done" || s === "failed") ? `<details class="why" data-k="plate"${openWhy.has("plate") ? " open" : ""}><summary>How it read the photo</summary><div class="full">${esc(st.reasoning.trim())}</div></details>` : ""}`;
+    ${st.reasoning && (s === "done" || s === "failed") ? `<details class="why" data-k="plate"${openWhy.has("plate") ? " open" : ""}><summary>How it read the photo</summary><div class="full">${esc(st.reasoning.trim())}</div></details>` : ""}`);
   paintThought("plate");
 }
 
@@ -560,37 +576,39 @@ function cardHTML(id, v, st){
   const live = s === "thinking" || (s === "writing" && !flags.length);
   return `<article class="card ${cls}" data-id="${esc(id)}">
     <div class="band"><span class="av ${esc(p.color)}">${esc(initial(p))}</span><span class="who">${esc(p.name)}<small>${esc(summary(p))}</small></span>
-      <div class="verdict">${big}${st && st.start != null ? `<span class="sstate" style="margin-left:auto;background:transparent"><time data-step="${esc(id)}">${stepTime(st)}</time></span>` : ""}</div>
+      <div class="verdict">${big}${st && st.start != null ? `<span class="sstate" style="margin-left:auto;background:transparent"><time data-step="${esc(id)}">${st.end != null ? stepTime(st) : ""}</time></span>` : ""}</div>
       ${v && v.headline ? `<p class="head">${esc(v.headline)}</p>` : ""}</div>
     ${live ? `<div class="think"><p class="lead">${s === "writing" ? "Writing the answer…" : `Thinking about ${esc(p.name)}'s health`}</p><div class="thought${s === "writing" ? " idle" : ""}"><div id="th-${esc(id)}"></div></div></div>` : ""}
     ${waiting && !vv ? `<div class="wait">${stepState(job.steps.plate) !== "done" ? "Starts once the plate is read." : "Starts after the person before."}</div>` : ""}
-    ${flags.length ? `<ul class="flags">${flags.map(f => { const lv = normLevel(f.level), n = foodIdx[f.food], fname = (foods.find(x => x.id === f.food) || {}).name;
-      return `<li class="flag ${lv}"><span class="ic">${lv === "avoid" ? "!" : lv === "ok" ? "✓" : "–"}</span>
+    ${flags.length ? `<ul class="flags">${flags.map((f, fi) => { const lv = normLevel(f.level), n = foodIdx[f.food], fname = (foods.find(x => x.id === f.food) || {}).name;
+      const fk = `flag:${id}:${fi}`, isNew = !seenItems.has(fk); seenItems.add(fk);
+      return `<li class="flag ${lv}${isNew ? " new" : ""}"><span class="ic">${lv === "avoid" ? "!" : lv === "ok" ? "✓" : "–"}</span>
         <span class="t">${n ? `<span class="fn">${n}</span>` : ""}${esc(fname || f.food || "")}<span class="ab">${esc(f.about || "")}</span></span>
         ${f.why ? `<p>${esc(f.why)}</p>` : ""}${f.swap ? `<p class="sw">${esc(f.swap)}</p>` : ""}</li>`; }).join("")}</ul>` : ""}
-    ${v && (v.good || []).length ? `<ul class="good">${v.good.filter(g => typeof g === "string").map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : ""}
+    ${v && (v.good || []).length ? `<ul class="good">${v.good.filter(g => typeof g === "string").map((g, gi) => { const gk = `good:${id}:${gi}`, isNew = !seenItems.has(gk); seenItems.add(gk); return `<li${isNew ? ' class="new"' : ""}>${esc(g)}</li>`; }).join("")}</ul>` : ""}
     ${st && st.reasoning && (s === "done" || s === "failed") ? `<div class="why"><details class="why" data-k="${esc(id)}"${openWhy.has(id) ? " open" : ""}><summary>How it reasoned${st.secs ? ` · ${secs(st.secs)}` : ""}</summary><div class="full">${esc(st.reasoning.trim())}</div></details></div>` : ""}
   </article>`;
 }
 
 function renderVerdicts(r, opts = {}){
   const ids = (job && job.ids) || opts.ids || selected;
-  if (!job && !r){ $("verdicts").style.setProperty("--n", 1); $("verdicts").innerHTML = `<div class="hint">${image ? "Press “Can they eat this?” to check the plate." : "Pick who's eating, add a photo, and press “Can they eat this?”"}</div>`; return; }
+  if (!job && !r){ $("verdicts").style.setProperty("--n", 1); $("verdicts").innerHTML = `<div class="hint" data-key="hint">${image ? "Press “Can they eat this?” to check the plate." : "Pick who's eating, add a photo, and press “Can they eat this?”"}</div>`; return; }
   const byId = Object.fromEntries(((r && r.people) || []).filter(p => p && p.id).map(p => [p.id, p]));
   $("verdicts").style.setProperty("--n", ids.length);
-  $("verdicts").innerHTML = ids.map(id => {
+  patchKids($("verdicts"), ids.map(id => {
     const st = job && job.steps[id];
     const v = (st && (st.result || (st.content && parsePartial(st.content)))) || byId[id] || null;
-    return cardHTML(id, v, st);
-  }).join("");
+    return [id, cardHTML(id, v, st)];
+  }));
   ids.forEach(paintThought);
 }
 document.addEventListener("toggle", e => { const d = e.target; if (d.matches && d.matches("details.why")) d.open ? openWhy.add(d.dataset.k) : openWhy.delete(d.dataset.k); }, true);
 
 // cheap per-second clock for the running step
+function tickClocks(){ if (job) document.querySelectorAll("time[data-step]").forEach(t => { const st = job.steps[t.dataset.step]; if (st && st.end == null) t.textContent = stepTime(st); }); }
 setInterval(() => {
   if (!job || job.finished) return;
-  document.querySelectorAll("time[data-step]").forEach(t => { const st = job.steps[t.dataset.step]; if (st && !st.end) t.textContent = stepTime(st); });
+  tickClocks();
   if (job.offset === undefined) return;
   const cur = Object.entries(job.steps).find(([, st]) => st.state === "thinking" || st.state === "writing");
   const total = mmss(Math.max(0, performance.now() / 1000 - job.offset));
@@ -616,6 +634,7 @@ function paint(full){
   if (k !== lastFoodsKey){ lastFoodsKey = k; renderFoods(plate && plate.foods && plate.foods.length ? plate : null, {reading: !!ps && stepState(ps) !== "done"}); }
   if (full){ renderAnalysis(); renderVerdicts(null); }
   else { paintThought("plate"); job.ids.forEach(paintThought); }
+  tickClocks();
 }
 
 /* ---------- run ---------- */
@@ -703,7 +722,7 @@ async function run(foodsOverride){
 }
 function startJob(j){
   job = {id: j.id, ids: j.ids, from: j.from || 0, steps: {}, offset: undefined, finished: false};
-  lastFoodsKey = ""; openWhy.clear(); paint(true);
+  lastFoodsKey = ""; openWhy.clear(); seenItems.clear(); paint(true);
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && job && !job.finished) status("Catching up…"); });
 
