@@ -21,6 +21,18 @@ The same plate gets different answers for different people. In the screenshot ab
 
 This is a demo of what a model can do, **not medical advice**. A photo can't show hidden ingredients, cross-contamination or how food was cooked. With allergies, always check the ingredients.
 
+## Demo video
+
+[`docs/demo.mp4`](docs/demo.mp4) (1920×1080, 1 min 12 s): one sushi platter checked for three synthetic people with **Ling Sante 3.1 Air VL** (5.12 bpw quant) running locally on one DGX Spark, app and model on the same machine.
+
+- **Ernesto**, 79 (type 2 diabetes, kidney disease, lisinopril, warfarin): *With changes*. Skip the roe (sodium, potassium, phosphorus), halve the rice, go light on soy sauce.
+- **Priya**, 31 (22 weeks pregnant, lactose intolerant, levothyroxine): *Better not*. Raw fish and roe (listeria), tuna (mercury); choose the cooked pieces.
+- **Dana**, 52 (chemotherapy, celiac, shellfish allergy): *Better not*. Raw fish with a low white-cell count, shrimp and the molluscs for her shellfish allergy, possible gluten in the fried roll.
+
+Real run: 8 min 02 s for all four steps, 12,628 tokens in, 22,727 out (mostly reasoning), 47.1 tokens per second. In the video the thinking is shown 11–16× faster and the writing 2–6× faster, with a caption saying so; the page's own clocks show the real time.
+
+![Result for three people](docs/screenshot-result.png)
+
 ## How it checks, step by step
 
 1. **Reading the plate.** The model looks at the photo and lists the foods, portions and nutrients. Its thinking shows live in a preview box under the photo.
@@ -40,7 +52,7 @@ Any OpenAI-compatible **vision** model works (see [Use another model](#use-anoth
 |---|---|---|
 | **Ling Sante 3.1 Air VL** (recommended) | [inclusionAI/LingSante-3.1-air-VL](https://huggingface.co/inclusionAI/LingSante-3.1-air-VL) | [vcruz305/LingSante-3.1-Air-VL-REXL3-SAGE-5.12bpw](https://huggingface.co/vcruz305/LingSante-3.1-Air-VL-REXL3-SAGE-5.12bpw): 5.12 bpw, about 74 GiB, fits one 96 GB GPU or a 128 GB unified-memory machine |
 
-The screenshots in this repo come from that 5.12 bpw quant, running locally on one DGX Spark at about 47 tokens per second. A three-person check took about 7 minutes there in our tests, most of it the model thinking.
+The screenshots in this repo come from that 5.12 bpw quant, running locally on one DGX Spark at about 47 tokens per second. A three-person check takes about 7–8 minutes there, most of it the model thinking.
 
 ## Quick start
 
@@ -90,8 +102,10 @@ tools/
   fake_openai.py a fake OpenAI-compatible vision server for testing without a model
   qa_steps.py    browser test: step order, live thinking per person, resume after a reload, re-check, phone layout
   e2e.py         runs a sample plate through a real model in a browser and saves screenshots
+  rec_plate.py   records a 1920×1080 demo (raw video + step timings)
+  edit_plate.py  cuts the recording: real time for setup and results, captioned speed-ups for thinking
 fixtures/        a real Ling Sante 3.1 Air VL answer for the sushi sample, used by the fake server
-docs/            screenshots
+docs/            demo video and screenshots
 ```
 
 Run the tests (needs `pip install playwright` and Chrome):
