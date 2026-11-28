@@ -1,0 +1,162 @@
+{
+ "summary": "A sushi platter: nigiri, rolls and battleship sushi",
+ "foods": [
+  {
+   "id": "f1",
+   "name": "hosomaki rolls (tuna, cucumber)",
+   "portion": "about 12 pieces",
+   "confidence": "high",
+   "seen": "thin rice rolls with tuna and cucumber filling",
+   "nutrients": {
+    "kcal": 380,
+    "carbs_g": 70,
+    "sugar_g": 6,
+    "fiber_g": 2.5,
+    "protein_g": 12,
+    "fat_g": 5,
+    "sodium_mg": 460,
+    "potassium_mg": 330
+   }
+  },
+  {
+   "id": "f2",
+   "name": "tuna nigiri",
+   "portion": "5 pieces, about 90 g",
+   "confidence": "high",
+   "seen": "red tuna slices over rice",
+   "nutrients": {
+    "kcal": 200,
+    "carbs_g": 30,
+    "sugar_g": 2,
+    "fiber_g": 0.5,
+    "protein_g": 16,
+    "fat_g": 3,
+    "sodium_mg": 180,
+    "potassium_mg": 280
+   }
+  },
+  {
+   "id": "f3",
+   "name": "salmon nigiri",
+   "portion": "3 pieces, about 60 g",
+   "confidence": "high",
+   "seen": "orange salmon slices over rice",
+   "nutrients": {
+    "kcal": 130,
+    "carbs_g": 18,
+    "sugar_g": 1,
+    "fiber_g": 0.4,
+    "protein_g": 9,
+    "fat_g": 5,
+    "sodium_mg": 120,
+    "potassium_mg": 260
+   }
+  },
+  {
+   "id": "f4",
+   "name": "cooked shrimp nigiri (ebi)",
+   "portion": "4 pieces, about 70 g",
+   "confidence": "high",
+   "seen": "pink cooked shrimp over rice",
+   "nutrients": {
+    "kcal": 110,
+    "carbs_g": 16,
+    "sugar_g": 1,
+    "fiber_g": 0.3,
+    "protein_g": 12,
+    "fat_g": 1,
+    "sodium_mg": 200,
+    "potassium_mg": 180
+   }
+  },
+  {
+   "id": "f5",
+   "name": "assorted raw white-fish nigiri (squid, octopus, clam, flounder, gizzard shad)",
+   "portion": "about 12 pieces, 150 g",
+   "confidence": "medium",
+   "seen": "white and purple-tipped raw seafood over rice",
+   "nutrients": {
+    "kcal": 220,
+    "carbs_g": 32,
+    "sugar_g": 2,
+    "fiber_g": 0.6,
+    "protein_g": 28,
+    "fat_g": 3,
+    "sodium_mg": 220,
+    "potassium_mg": 420
+   }
+  },
+  {
+   "id": "f6",
+   "name": "tamago nigiri (sweet omelet)",
+   "portion": "4 pieces, about 80 g",
+   "confidence": "high",
+   "seen": "yellow rectangular omelet over rice",
+   "nutrients": {
+    "kcal": 160,
+    "carbs_g": 24,
+    "sugar_g": 8,
+    "fiber_g": 0.6,
+    "protein_g": 9,
+    "fat_g": 5,
+    "sodium_mg": 240,
+    "potassium_mg": 160
+   }
+  },
+  {
+   "id": "f7",
+   "name": "unagi nigiri (grilled eel)",
+   "portion": "3 pieces, about 60 g",
+   "confidence": "high",
+   "seen": "eel with dark glaze over rice",
+   "nutrients": {
+    "kcal": 150,
+    "carbs_g": 18,
+    "sugar_g": 8,
+    "fiber_g": 0.3,
+    "protein_g": 10,
+    "fat_g": 6,
+    "sodium_mg": 280,
+    "potassium_mg": 200
+   }
+  },
+  {
+   "id": "f8",
+   "name": "ikura and negitoro gunkan (roe, minced fish with scallion)",
+   "portion": "about 4 pieces, 60 g",
+   "confidence": "medium",
+   "seen": "battleship sushi topped with orange roe and scallion",
+   "nutrients": {
+    "kcal": 120,
+    "carbs_g": 8,
+    "sugar_g": 1,
+    "fiber_g": 0.5,
+    "protein_g": 10,
+    "fat_g": 6,
+    "sodium_mg": 400,
+    "potassium_mg": 260
+   }
+  },
+  {
+   "id": "f9",
+   "name": "soy sauce (typical serving)",
+   "portion": "1-2 tablespoons",
+   "confidence": "medium",
+   "seen": "not pictured but standard with sushi",
+   "nutrients": {
+    "kcal": 10,
+    "carbs_g": 1,
+    "sugar_g": 0,
+    "fiber_g": 0,
+    "protein_g": 1,
+    "fat_g": 0,
+    "sodium_mg": 900,
+    "potassium_mg": 60
+   }
+  }
+ ],
+ "caveats": [
+  "Soy sauce, wasabi and ginger not pictured but usually served; soy sauce adds sodium and hidden gluten (tamari instead).",
+  "Species, sauce sugar/dairy and cross-contact cannot be confirmed from the photo."
+ ]
+}

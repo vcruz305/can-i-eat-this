@@ -1,0 +1,31 @@
+{
+ "verdict": "avoid",
+ "headline": "Shellfish allergen and raw fish are unsafe; gluten hides in soy sauce.",
+ "flags": [
+  {
+   "food": "f4",
+   "level": "avoid",
+   "about": "shellfish allergy",
+   "why": "Cooked shrimp still triggers shellfish allergy; reaction risk.",
+   "swap": "Remove all shrimp; no safe substitute on this plate."
+  },
+  {
+   "food": "f2",
+   "level": "avoid",
+   "about": "chemo food safety",
+   "why": "Raw fish and roe risk listeria when white cells are low on chemo.",
+   "swap": "Eat only fully cooked items or skip sushi."
+  },
+  {
+   "food": "f9",
+   "level": "avoid",
+   "about": "celiac gluten",
+   "why": "Regular soy sauce contains wheat gluten; celiac must avoid it.",
+   "swap": "Use certified gluten-free tamari."
+  }
+ ],
+ "good": [
+  "tamago and unagi cooked safe",
+  "naturally lactose-free"
+ ]
+}

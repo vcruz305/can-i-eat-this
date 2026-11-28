@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ea">
+<meta name="format-detection" content="telephone=no">
+<title>Can I Eat This?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f7f3ea' stroke='%23233a2e' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23233a2e' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{
+  --paper: oklch(97% 0.014 85);
+  --sheet: oklch(99.2% 0.006 85);
+  --ink: oklch(26% 0.035 155);
+  --ink-2: oklch(43% 0.03 150);
+  --muted: oklch(59% 0.02 130);
+  --line: oklch(89% 0.016 85);
+  --line-2: oklch(93.5% 0.012 85);
+  --yes: oklch(55% 0.11 150);   --yes-wash: oklch(94.5% 0.04 150);
+  --adj: oklch(70% 0.14 70);    --adj-wash: oklch(95.5% 0.05 85);  --adj-ink: oklch(50% 0.11 65);
+  --no: oklch(57% 0.17 32);     --no-wash: oklch(94.5% 0.04 35);
+  --serif: "Fraunces", Georgia, serif;
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+button,input,textarea,select{font:inherit;color:inherit}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 32px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{flex:none}
+.brand h1{margin:0;font:600 30px/1 var(--serif);letter-spacing:-.015em;font-variation-settings:"opsz" 96}
+.brand h1 i{font-style:italic;color:var(--no)}
+.brand p{margin:3px 0 0;color:var(--ink-2);font-size:13.5px}
+.engine{display:flex;align-items:center;gap:12px;padding:9px 13px;border:1px solid var(--line);border-radius:12px;background:var(--sheet);font:12.5px/1.3 var(--mono);color:var(--ink-2);cursor:pointer;text-align:left}
+.engine:hover{border-color:var(--yes)}
+.engine strong{color:var(--ink);font-weight:600}
+.engine .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.engine.live .dot{background:var(--yes);animation:pulse 1.6s infinite}
+.engine .gear{color:var(--muted);flex:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in oklch,var(--yes) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* ---------- layout ---------- */
+.main{flex:1;display:grid;grid-template-columns:minmax(380px,520px) minmax(0,1fr);gap:0}
+.left{padding:24px 28px;border-right:1px solid var(--line)}
+.right{padding:24px 32px;min-width:0}
+.label{font:600 11.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.label span{letter-spacing:0;text-transform:none;font-weight:500}
+section+section{margin-top:26px}
+
+/* photo */
+.photo{position:relative;border:1.5px dashed var(--line);border-radius:18px;background:var(--sheet);aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;transition:border-color .2s,background .2s}
+.photo.drag{border-color:var(--yes);background:var(--yes-wash)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo.has{border-style:solid}
+.photo .empty{text-align:center;padding:20px;color:var(--ink-2)}
+.photo .empty b{display:block;font:500 22px/1.2 var(--serif);color:var(--ink);margin:10px 0 4px}
+.photo .scan{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(180deg,transparent 0%,color-mix(in oklch,var(--yes) 26%,transparent) 48%,transparent 52%) 0 -100%/100% 200% no-repeat}
+.busy .photo .scan{opacity:1;animation:scan 2.4s ease-in-out infinite}
+@keyframes scan{to{background-position:0 100%}}
+.photo .retake{position:absolute;right:12px;bottom:12px;display:none}
+.photo.has .retake{display:inline-flex}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:12px;background:var(--ink);color:var(--sheet);padding:12px 18px;font-weight:600;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{background:var(--ink-2)} .btn:disabled{opacity:.45;cursor:default}
+.btn.go{background:var(--yes)} .btn.go:hover{background:oklch(49% 0.11 150)}
+.ghost{border:1px solid var(--line);background:var(--sheet);border-radius:12px;padding:10px 14px;font-weight:600;font-size:13.5px;color:var(--ink-2);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.ghost:hover{border-color:var(--yes);color:var(--ink)} .ghost:disabled{opacity:.45;cursor:default}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink-2);cursor:pointer;min-height:36px}
+.chip:hover{border-color:var(--yes);color:var(--ink)} .chip:disabled{opacity:.45}
+.actions-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.actions-row .btn.go{flex:1;justify-content:center}
+.samples{margin-top:12px}
+.samples .row{gap:6px}
+.samples small{color:var(--muted);font-size:12.5px;margin-right:4px}
+
+/* foods */
+.foods{list-style:none;margin:0;padding:0;counter-reset:f}
+.food{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 10px;padding:11px 0;border-bottom:1px solid var(--line-2);animation:fadein .4s}
+.food .n{grid-row:span 2;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--sheet);font:600 12px/24px var(--mono);text-align:center;margin-top:1px}
+.food .name{font-weight:600;border:1px solid transparent;border-radius:7px;padding:1px 5px;margin-left:-6px;background:transparent;min-width:0;width:100%}
+.food .name:hover{border-color:var(--line)} .food .name:focus{outline:none;border-color:var(--yes);background:var(--sheet)}
+.food .name.edited{color:var(--adj-ink)}
+.food .kc{font:12.5px var(--mono);color:var(--ink-2);text-align:right;white-space:nowrap}
+.food .sub{grid-column:2/-1;font-size:13px;color:var(--ink-2)}
+.food .sub .conf{font:600 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;margin-right:6px}
+.conf.low{color:var(--no)} .conf.medium{color:var(--adj-ink)} .conf.high{color:var(--yes)}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-2);border:1px solid var(--line-2);border-radius:12px;overflow:hidden;margin-top:14px}
+.totals div{background:var(--sheet);padding:9px 10px}
+.totals b{display:block;font:600 16px var(--mono)}
+.totals span{font-size:11.5px;color:var(--muted)}
+.fix{margin-top:12px;display:none}
+.fix.on{display:flex}
+.caveats{margin:14px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
+.caveats li::before{content:"⚠ ";color:var(--adj)}
+
+/* people */
+.people{display:flex;flex-wrap:wrap;gap:10px}
+.person{position:relative;display:grid;grid-template-columns:40px 1fr;gap:2px 10px;align-items:center;text-align:left;padding:10px 40px 10px 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);cursor:pointer;min-width:200px;max-width:300px;flex:1 1 220px;transition:border-color .15s,opacity .15s}
+.person .av{grid-row:span 2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 17px var(--serif);color:var(--sheet)}
+.person .nm{font-weight:600}
+.person .cd{font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person .tick{position:absolute;right:10px;top:10px;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center}
+.person[aria-pressed="true"]{border-color:var(--ink)}
+.person[aria-pressed="true"] .tick{background:var(--ink);border-color:var(--ink)}
+.person[aria-pressed="true"] .tick::after{content:"";width:9px;height:5px;border:2px solid var(--sheet);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.person[aria-pressed="false"]{opacity:.62}
+.person .edit{position:absolute;right:6px;bottom:4px;border:0;background:none;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer;padding:4px}
+.addp{min-height:62px;border-style:dashed;justify-content:center;flex:0 1 150px}
+.av.leaf{background:var(--yes)} .av.amber{background:var(--adj)} .av.clay{background:var(--no)} .av.ink{background:var(--ink-2)} .av.plum{background:oklch(48% 0.1 330)} .av.sky{background:oklch(55% 0.09 235)}
+
+/* verdicts */
+.verdicts{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:16px;margin-top:6px}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--sheet);overflow:hidden;animation:fadein .4s;display:flex;flex-direction:column}
+.card .band{padding:16px 18px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;border-bottom:1px solid var(--line-2)}
+.card .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 15px var(--serif);color:var(--sheet)}
+.card .who{font-weight:600} .card .who small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.verdict{grid-column:1/-1;margin-top:8px;display:flex;align-items:baseline;gap:10px}
+.verdict b{font:600 30px/1 var(--serif);letter-spacing:-.01em}
+.verdict .pill{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:6px}
+.card.yes .band{background:var(--yes-wash)} .card.yes .verdict b{color:var(--yes)} .card.yes .pill{background:var(--yes);color:var(--sheet)}
+.card.adjust .band{background:var(--adj-wash)} .card.adjust .verdict b{color:var(--adj-ink)} .card.adjust .pill{background:var(--adj);color:var(--sheet)}
+.card.avoid .band{background:var(--no-wash)} .card.avoid .verdict b{color:var(--no)} .card.avoid .pill{background:var(--no);color:var(--sheet)}
+.card .head{grid-column:1/-1;margin:4px 0 0;font:500 16.5px/1.35 var(--serif);text-wrap:pretty}
+.card.pending .verdict b{color:var(--muted);font-style:italic;font-weight:400}
+.flags{list-style:none;margin:0;padding:6px 18px 4px}
+.flag{display:grid;grid-template-columns:22px 1fr;gap:2px 8px;padding:11px 0;border-bottom:1px solid var(--line-2);animation:fadein .4s}
+.flag:last-child{border-bottom:0}
+.flag .ic{width:20px;height:20px;border-radius:50%;margin-top:1px;display:grid;place-items:center;font:700 12px/1 var(--sans);color:var(--sheet)}
+.flag.avoid .ic{background:var(--no)} .flag.limit .ic{background:var(--adj)} .flag.ok .ic{background:var(--yes)}
+.flag .t{font-weight:600;font-size:14px}
+.flag .t .fn{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--sheet);font:600 10.5px var(--mono);margin-right:5px;vertical-align:1px}
+.flag .ab{font:600 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-left:6px;white-space:nowrap}
+.flag p{grid-column:2;margin:1px 0 0;font-size:13.5px;color:var(--ink-2);text-wrap:pretty}
+.flag .sw{color:var(--ink)} .flag .sw::before{content:"Try: ";font-weight:600;color:var(--yes)}
+.good{list-style:none;margin:0;padding:8px 18px 16px;font-size:13.5px;color:var(--ink-2);margin-top:auto}
+.good li::before{content:"✓ ";color:var(--yes);font-weight:700}
+.hint{color:var(--muted);font-style:italic;padding:30px 4px;text-align:center;font-size:15px}
+.disclaimer{font-size:12px;color:var(--muted);margin:16px 0 0}
+
+/* step-by-step analysis */
+.analysis{margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--sheet);padding:13px 15px 12px}
+.analysis[hidden]{display:none}
+.stephead{display:flex;align-items:center;gap:9px;font:600 14px var(--sans)}
+.stephead .num{width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--ink-2);font:600 11.5px/22px var(--mono);text-align:center;flex:none}
+.stephead .ttl{flex:1;min-width:0}
+.sstate{font:600 10.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--line-2);color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.sstate time{font:500 11px var(--mono);letter-spacing:0;text-transform:none}
+.s-thinking .num,.s-writing .num{background:var(--ink);color:var(--sheet)}
+.s-thinking .sstate,.s-writing .sstate{background:var(--yes-wash);color:var(--yes)}
+.s-thinking .sstate::before,.s-writing .sstate::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--yes);animation:pulse 1.6s infinite}
+.s-done .num{background:var(--yes);color:var(--sheet)} .s-done .sstate{background:transparent;color:var(--yes);padding-right:0}
+.s-failed .num{background:var(--no);color:var(--sheet)} .s-failed .sstate{background:var(--no-wash);color:var(--no)}
+.thought{position:relative;height:8.4em;overflow:hidden;margin-top:6px;border-radius:10px;background:var(--paper);border:1px solid var(--line-2);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 38%);mask-image:linear-gradient(to bottom,transparent 0,#000 38%)}
+.thought>div{position:absolute;left:12px;right:12px;bottom:8px;font:13px/1.5 var(--sans);color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.thought>div::after{content:"";display:inline-block;width:7px;height:13px;margin-left:2px;vertical-align:-2px;background:var(--yes);animation:blink 1s steps(2) infinite}
+.thought.idle>div::after{display:none}
+.lead{margin:12px 0 0;font:600 10.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.card .think .lead{margin-top:10px}
+@keyframes blink{50%{opacity:0}}
+.summary{margin:10px 0 0;font:500 16px/1.35 var(--serif)}
+details.why{margin-top:8px;font-size:12.5px;color:var(--muted)}
+details.why summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;font-weight:600}
+details.why summary::-webkit-details-marker{display:none}
+details.why summary::before{content:"▸";transition:transform .15s} details.why[open] summary::before{transform:rotate(90deg)}
+details.why .full{white-space:pre-wrap;font:12.5px/1.5 var(--sans);color:var(--ink-2);background:var(--paper);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;margin-top:4px;overflow-wrap:anywhere}
+.steps{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin:-2px 0 14px;font:500 12.5px var(--sans);color:var(--muted)}
+.steps .st{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:999px;border:1px solid var(--line);background:var(--sheet)}
+.steps .st i{width:16px;height:16px;border-radius:50%;background:var(--line);display:grid;place-items:center;font:700 9.5px/1 var(--sans);font-style:normal;color:var(--sheet)}
+.steps .st.s-thinking,.steps .st.s-writing{border-color:var(--yes);color:var(--ink)} .steps .st.s-thinking i,.steps .st.s-writing i{background:var(--yes);animation:pulse 1.6s infinite}
+.steps .st.s-done{color:var(--ink-2)} .steps .st.s-done i{background:var(--yes)} .steps .st.s-done i::after{content:"✓"}
+.steps .st.s-failed i{background:var(--no)} .steps .st.s-failed i::after{content:"!"}
+.steps .ar{color:var(--line)}
+.steps .note{margin-left:auto;font:12px var(--mono)}
+.card .think{padding:4px 18px 14px}
+
+.card.waiting .verdict b,.card.thinking .verdict b{color:var(--muted);font-style:italic;font-weight:400;font-size:24px}
+.card.waiting{opacity:.72}
+.card .wait{padding:14px 18px 18px;color:var(--muted);font-size:13.5px}
+.card .why{padding:0 18px 14px}
+
+/* footer */
+.foot{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;padding:11px 32px calc(11px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--sheet);font:12.5px var(--mono);color:var(--ink-2)}
+.foot .state{font-weight:600;color:var(--ink);min-width:150px}
+.trace{height:3px;background:var(--line-2);border-radius:3px;overflow:hidden;position:relative}
+.trace i{position:absolute;inset:0 auto 0 0;width:0;background:var(--yes)}
+.busy .trace i{width:35%;animation:sweep 1.6s ease-in-out infinite}
+@keyframes sweep{0%{left:-35%}100%{left:100%}}
+#stats{max-width:900px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.err{color:var(--no)}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* dialogs */
+dialog{border:1px solid var(--line);border-radius:18px;padding:0;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--sheet);color:var(--ink);box-shadow:0 24px 60px rgba(20,30,25,.25)}
+dialog::backdrop{background:rgba(25,35,30,.38)}
+dialog form{padding:22px 24px 20px;display:grid;gap:14px}
+dialog h2{margin:0;font:600 24px var(--serif)}
+dialog .sub{margin:-6px 0 0;color:var(--ink-2);font-size:14px}
+dialog label{display:grid;gap:6px;font:600 12.5px var(--sans);color:var(--ink-2)}
+dialog label small{font-weight:400;color:var(--muted)}
+dialog input,dialog textarea{font:15px var(--sans);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);min-height:44px;width:100%}
+dialog input:focus,dialog textarea:focus{outline:none;border-color:var(--yes);box-shadow:0 0 0 3px var(--yes-wash)}
+.two{display:grid;grid-template-columns:1fr 110px;gap:12px}
+.chipin{display:flex;flex-wrap:wrap;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--paper);min-height:44px;align-items:center}
+.chipin:focus-within{border-color:var(--yes);box-shadow:0 0 0 3px var(--yes-wash)}
+.chipin input{border:0;background:transparent;min-height:32px;padding:4px 6px;flex:1;min-width:140px;box-shadow:none!important}
+.tagx{display:inline-flex;align-items:center;gap:4px;background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font:500 13px var(--sans);color:var(--ink)}
+.tagx button{border:0;background:none;cursor:pointer;color:var(--muted);width:24px;height:24px;border-radius:50%;font-size:15px;line-height:1}
+.tagx button:hover{background:var(--no-wash);color:var(--no)}
+.quick{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.quick .chip{min-height:30px;padding:4px 10px;font-size:12.5px}
+.dlg-actions{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;margin-top:4px}
+.linkdel{border:0;background:none;color:var(--no);cursor:pointer;font-size:13px;text-decoration:underline;padding:8px 0}
+.note{margin:0;font-size:12.5px;color:var(--muted)} .note.ok{color:var(--yes)} .note.bad{color:var(--no)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.modelrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+
+/* ---------- responsive: one page, one scroll ---------- */
+@media (max-width:1099px){
+  .top{padding:14px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-right));flex-wrap:wrap}
+  .brand h1{font-size:25px} .brand p{font-size:12.5px} .brand svg{width:34px;height:34px}
+  .engine{padding:7px 10px;font-size:11.5px}
+  .main{display:flex;flex-direction:column;max-width:760px;width:100%;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+  .left,.right{display:contents}
+  .main section{margin:0;padding:18px 0 6px}
+  #s-people{order:1} #s-photo{order:2} #s-verdicts{order:3;border-top:1px solid var(--line)} #s-foods{order:4;border-top:1px solid var(--line);padding-bottom:20px}
+  .verdicts{grid-template-columns:1fr}
+  .person{min-width:0;flex:1 1 100%;max-width:none}
+  .addp{flex:1 1 100%;min-height:48px}
+  .photo{aspect-ratio:4/3}
+  .totals b{font-size:14px}
+  .foot{grid-template-columns:1fr;gap:4px;padding:9px max(16px,env(safe-area-inset-left)) calc(9px + env(safe-area-inset-bottom));font-size:12px}
+  .foot .trace{order:-1;margin:-9px -16px 4px}
+  #stats{max-width:none}
+  .two{grid-template-columns:1fr 90px}
+  .dlg-actions{grid-template-columns:1fr 1fr}.dlg-actions span{display:none}.dlg-actions .linkdel,.dlg-actions #ep-clear{grid-column:1/-1;justify-self:start}
+}
+@media (min-width:1100px) and (max-width:1439px){ .verdicts{grid-template-columns:repeat(min(var(--n,1),2),minmax(0,1fr))} }
+@media (hover:none){.chip:hover,.ghost:hover{border-color:var(--line);color:var(--ink-2)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#fbf8f1" stroke="currentColor" stroke-width="2.5"/><circle cx="22" cy="22" r="11.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/><path d="M15.5 22.5l4.3 4.3 8.7-9.3" fill="none" stroke="oklch(55% 0.11 150)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><h1>Can I Eat This<i>?</i></h1><p>Snap your plate. Get an answer for <em>your</em> health.</p></div>
+  </div>
+  <button class="engine" id="engine" type="button" title="Model settings"><span class="dot"></span><span><strong id="eng-model">Ling Sante 3.1 Air VL</strong><br><span id="eng-hw"></span></span><svg class="gear" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+</header>
+
+<main class="main" id="main">
+  <div class="left">
+    <section id="s-photo">
+      <p class="label">The plate</p>
+      <div class="photo" id="photo">
+        <div class="empty" id="ph-empty">
+          <svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <b>Snap or drop a photo of the meal</b>
+          <span>Every food and drink is checked for everyone selected</span>
+        </div>
+        <img id="ph-img" alt="The meal being checked" hidden>
+        <div class="scan"></div>
+        <button class="ghost retake" id="retake" type="button">Change photo</button>
+      </div>
+      <input type="file" id="file" accept="image/*" class="vh">
+      <input type="file" id="cam" accept="image/*" capture="environment" class="vh">
+      <div class="actions-row">
+        <button class="ghost" id="b-cam" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Take photo</button>
+        <button class="ghost" id="b-file" type="button">Upload</button>
+        <button class="btn go" id="go" type="button" disabled>Can they eat this?</button>
+      </div>
+      <div class="samples"><div class="row"><small>Try a sample:</small><span id="samples" class="row"></span></div></div>
+      <div class="analysis" id="analysis" hidden></div>
+    </section>
+    <section id="s-foods">
+      <p class="label">On the plate <span id="fcount"></span></p>
+      <ul class="foods" id="foods"><li class="hint" style="padding:10px 0;text-align:left">The foods the model sees will appear here. Tap a name to correct it.</li></ul>
+      <div class="fix" id="fix"><button class="btn" id="recheck" type="button">Re-check with my corrections</button></div>
+      <div class="totals" id="totals" hidden></div>
+      <ul class="caveats" id="caveats"></ul>
+    </section>
+  </div>
+
+  <div class="right">
+    <section id="s-people">
+      <p class="label">Who's eating? <span>Pick up to 3</span></p>
+      <div class="people" id="people"></div>
+    </section>
+    <section id="s-verdicts">
+      <p class="label">The answer</p>
+      <div class="steps" id="steps" hidden></div>
+      <div class="verdicts" id="verdicts"><div class="hint">Pick who's eating, add a photo, and press “Can they eat this?”</div></div>
+      <p class="disclaimer">Information from an AI model, not medical advice. A photo can't show hidden ingredients, cross-contamination or how food was cooked. With allergies, always check ingredients.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="foot" id="foot">
+  <span class="state" id="st" aria-live="polite">Ready</span>
+  <div class="trace"><i></i></div>
+  <span id="stats">Your profiles stay in this browser</span>
+</footer>
+
+<dialog id="pdlg">
+  <form method="dialog" id="pform">
+    <h2 id="p-title">Health profile</h2>
+    <p class="sub">The more the model knows, the better the answer. Stored only in this browser.</p>
+    <div class="two"><label>Name<input id="p-name" required maxlength="40" autocomplete="off"></label><label>Age<input id="p-age" type="number" min="0" max="120" inputmode="numeric"></label></div>
+    <label>Conditions <small>(type and press Enter, or tap a suggestion)</small><div class="chipin" data-field="conditions"><input list="dl-cond" placeholder="e.g. Type 2 diabetes"></div><div class="quick" data-for="conditions"></div></label>
+    <label>Medicines<div class="chipin" data-field="medicines"><input list="dl-med" placeholder="e.g. Warfarin"></div></label>
+    <label>Allergies<div class="chipin" data-field="allergies"><input list="dl-all" placeholder="e.g. Peanuts"></div><div class="quick" data-for="allergies"></div></label>
+    <label>Intolerances<div class="chipin" data-field="intolerances"><input list="dl-int" placeholder="e.g. Lactose"></div></label>
+    <label>Diet and goals <small>(optional)</small><input id="p-goals" placeholder="e.g. Vegetarian, lose weight, low sodium" autocomplete="off"></label>
+    <label>Anything else <small>(optional)</small><textarea id="p-notes" rows="2" placeholder="e.g. Last potassium was high"></textarea></label>
+    <div class="dlg-actions"><button type="button" class="linkdel" id="p-del">Remove person</button><span></span><button type="button" class="ghost" id="p-cancel">Cancel</button><button class="btn" value="save">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="settings">
+  <form method="dialog" id="setform">
+    <h2>Model endpoint</h2>
+    <p class="sub">Any OpenAI-compatible API with a <b>vision</b> model. Recommended: <b>Ling Sante 3.1 Air VL</b>.</p>
+    <div class="presets" id="presets"></div>
+    <label>Base URL<input id="ep-base" type="url" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false"></label>
+    <label>API key <small>(optional for local servers)</small><input id="ep-key" type="password" placeholder="sk-…" autocomplete="off"></label>
+    <label>Model<span class="modelrow"><input id="ep-model" list="ep-models" placeholder="lingsante-3.1-air-vl" autocomplete="off" spellcheck="false"><button type="button" class="ghost" id="ep-load">Load models</button></span></label>
+    <datalist id="ep-models"></datalist>
+    <label>Header label <small>(optional)</small><input id="ep-label" placeholder="e.g. Running locally on my GPU" autocomplete="off"></label>
+    <p class="note" id="ep-note"></p>
+    <div class="dlg-actions"><button type="button" class="ghost" id="ep-clear">Use server default</button><span></span><button type="button" class="ghost" id="ep-cancel">Cancel</button><button class="btn" value="save">Save</button></div>
+  </form>
+</dialog>
+
+<datalist id="dl-cond"></datalist><datalist id="dl-med"></datalist><datalist id="dl-all"></datalist><datalist id="dl-int"></datalist>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Math.round(Number(n) || 0).toLocaleString("en-US");
+const secs = s => s < 60 ? `${Math.floor(s)}s` : `${Math.floor(s / 60)}m ${String(Math.floor(s % 60)).padStart(2, "0")}s`;
+const mmss = s => `${Math.floor(s / 60)}m ${String(Math.floor(s % 60)).padStart(2, "0")}s`;
+
+const CONDITIONS = ["Type 1 diabetes","Type 2 diabetes","Prediabetes","Gestational diabetes","Chronic kidney disease","Kidney stones","Dialysis","High blood pressure","Heart failure","Coronary heart disease","Atrial fibrillation","High cholesterol","Gout","Celiac disease","Lactose intolerance","Irritable bowel syndrome (IBS)","Crohn's disease","Ulcerative colitis","GERD / acid reflux","Diverticulitis","Fatty liver disease","Cirrhosis","Pregnant","Breastfeeding","Cancer, on chemotherapy","Weak immune system","Organ transplant","Hypothyroidism","Hyperthyroidism","Osteoporosis","Anemia","Phenylketonuria (PKU)","Migraine","Obesity","Eating disorder recovery","Swallowing difficulty","Eosinophilic esophagitis"];
+const MEDS = ["Warfarin","Apixaban","Metformin","Insulin","Glipizide","Semaglutide","Lisinopril","Losartan","Spironolactone","Furosemide","Amlodipine","Atorvastatin","Simvastatin","Levothyroxine","Phenelzine (MAOI)","Selegiline","Linezolid","Lithium","Ciprofloxacin","Doxycycline","Tacrolimus","Cyclosporine","Methotrexate","Prednisone","Allopurinol","Iron supplement","Calcium supplement","Prenatal vitamin"];
+const ALLERGENS = ["Peanuts","Tree nuts","Milk","Eggs","Wheat","Soy","Fish","Shellfish","Sesame","Mustard","Celery","Lupin","Sulphites","Molluscs"];
+const INTOL = ["Lactose","Fructose","Gluten (non-celiac)","Histamine","FODMAPs","Caffeine","Alcohol"];
+const COLORS = ["leaf","amber","clay","sky","plum","ink"];
+const SAMPLES = [["Full breakfast", "/samples/full-english-breakfast.jpg"], ["Sushi platter", "/samples/sushi-platter.jpg"]];
+
+const PKEY = "canieat.people.v1", SKEY = "canieat.selected.v1";
+let people = [], selected = [], image = null, result = null, busy = false, meta = {}, editing = null;
+
+/* ---------- streaming JSON helpers ---------- */
+function parsePartial(txt){
+  const s0 = txt.indexOf("{"); if (s0 < 0) return null;
+  let s = txt.slice(s0);
+  for (let cut = 0; cut < 400 && s.length; cut++){
+    const stack = []; let inStr = false, e = false;
+    for (const ch of s){
+      if (inStr){ if (e) e = false; else if (ch === "\\") e = true; else if (ch === '"') inStr = false; continue; }
+      if (ch === '"') inStr = true; else if (ch === "{" || ch === "[") stack.push(ch); else if (ch === "}" || ch === "]") stack.pop();
+    }
+    let t = s + (inStr ? '"' : "");
+    t = t.replace(/[,:\s]+$/, "").replace(/([{,])\s*"[^"]*"$/, "$1").replace(/,$/, "");
+    for (let i = stack.length - 1; i >= 0; i--) t += stack[i] === "{" ? "}" : "]";
+    try { return JSON.parse(t); } catch(_){ s = s.slice(0, -1); }
+  }
+  return null;
+}
+function parseComplete(txt){
+  const s0 = txt.indexOf("{"); if (s0 < 0) return null;
+  let depth = 0, inStr = false, e = false;
+  for (let i = s0; i < txt.length; i++){
+    const ch = txt[i];
+    if (inStr){ if (e) e = false; else if (ch === "\\") e = true; else if (ch === '"') inStr = false; continue; }
+    if (ch === '"') inStr = true; else if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0){ try { return JSON.parse(txt.slice(s0, i + 1)); } catch(_){ return null; } }
+  }
+  return null;
+}
+const normVerdict = v => { v = String(v || "").toLowerCase(); return /avoid|no|red|unsafe/.test(v) ? "avoid" : /adj|mod|amber|limit|caution/.test(v) ? "adjust" : /yes|ok|green|fine/.test(v) ? "yes" : ""; };
+const normLevel = v => { v = String(v || "").toLowerCase(); return /avoid|red|no/.test(v) ? "avoid" : /ok|good|green|fine/.test(v) ? "ok" : "limit"; };
+const VWORD = {yes: "Yes", adjust: "With changes", avoid: "Better not"};
+
+/* ---------- people ---------- */
+function save(){ localStorage.setItem(PKEY, JSON.stringify(people)); localStorage.setItem(SKEY, JSON.stringify(selected)); }
+const initial = p => (p.name || "?").trim().charAt(0).toUpperCase();
+const summary = p => [...(p.conditions || []), ...(p.allergies || []).map(a => a + " allergy"), ...(p.intolerances || []).map(a => a + " intolerance")].join(" · ") || "No conditions added";
+function renderPeople(){
+  $("people").innerHTML = people.map(p => `<button type="button" class="person" data-id="${esc(p.id)}" aria-pressed="${selected.includes(p.id)}">
+      <span class="av ${esc(p.color)}">${esc(initial(p))}</span><span class="nm">${esc(p.name)}${p.age ? `, ${esc(p.age)}` : ""}</span>
+      <span class="cd" title="${esc(summary(p))}">${esc(summary(p))}</span><span class="tick"></span>
+      <span class="edit" data-edit="${esc(p.id)}" role="button" tabindex="0">edit</span></button>`).join("") +
+    `<button type="button" class="ghost addp" id="addp">+ Add person</button>`;
+  $("addp").onclick = () => openProfile(null);
+}
+$("people").addEventListener("click", e => {
+  const ed = e.target.closest("[data-edit]"); if (ed){ e.stopPropagation(); return openProfile(ed.dataset.edit); }
+  const b = e.target.closest(".person"); if (!b || busy) return;
+  const id = b.dataset.id;
+  if (selected.includes(id)) selected = selected.filter(x => x !== id);
+  else { if (selected.length >= 3) selected.shift(); selected.push(id); }
+  save(); renderPeople(); syncGo();
+});
+
+/* chip inputs */
+function chipField(field){ return document.querySelector(`.chipin[data-field="${field}"]`); }
+function setChips(field, vals){
+  const box = chipField(field); box.querySelectorAll(".tagx").forEach(t => t.remove());
+  const inp = box.querySelector("input");
+  for (const v of vals) box.insertBefore(Object.assign(document.createElement("span"), {className: "tagx", innerHTML: `${esc(v)}<button type="button" aria-label="Remove ${esc(v)}">×</button>`}), inp);
+}
+function getChips(field){
+  const box = chipField(field), extra = box.querySelector("input").value.trim();
+  const vals = [...box.querySelectorAll(".tagx")].map(t => t.firstChild.textContent);
+  if (extra) vals.push(extra);
+  return [...new Set(vals)];
+}
+function addChip(field, v){ v = v.trim(); if (!v) return; const cur = getChips(field).filter(x => x !== chipField(field).querySelector("input").value.trim()); if (!cur.includes(v)) cur.push(v); setChips(field, cur); chipField(field).querySelector("input").value = ""; }
+document.querySelectorAll(".chipin").forEach(box => {
+  const inp = box.querySelector("input"), field = box.dataset.field;
+  inp.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === ",") && inp.value.trim()){ e.preventDefault(); addChip(field, inp.value); } else if (e.key === "Backspace" && !inp.value){ const t = box.querySelectorAll(".tagx"); t.length && t[t.length - 1].remove(); } });
+  inp.addEventListener("change", () => { if (inp.value.trim()) addChip(field, inp.value); });
+  box.addEventListener("click", e => { if (e.target.matches(".tagx button")) e.target.parentElement.remove(); else inp.focus(); });
+});
+document.querySelectorAll(".quick").forEach(q => {
+  const field = q.dataset.for, list = field === "conditions" ? ["Type 2 diabetes","High blood pressure","Chronic kidney disease","Celiac disease","Pregnant","Cancer, on chemotherapy","Gout","High cholesterol"] : ALLERGENS.slice(0, 9);
+  q.innerHTML = list.map(x => `<button type="button" class="chip">${esc(x)}</button>`).join("");
+  q.onclick = e => { const b = e.target.closest(".chip"); if (b) addChip(field, b.textContent); };
+});
+$("dl-cond").innerHTML = CONDITIONS.map(x => `<option value="${esc(x)}">`).join("");
+$("dl-med").innerHTML = MEDS.map(x => `<option value="${esc(x)}">`).join("");
+$("dl-all").innerHTML = ALLERGENS.map(x => `<option value="${esc(x)}">`).join("");
+$("dl-int").innerHTML = INTOL.map(x => `<option value="${esc(x)}">`).join("");
+
+function openProfile(id){
+  editing = id; const p = people.find(x => x.id === id) || {};
+  $("p-title").textContent = id ? `Edit ${p.name}` : "Add a person";
+  $("p-name").value = p.name || ""; $("p-age").value = p.age || "";
+  for (const f of ["conditions","medicines","allergies","intolerances"]){ setChips(f, p[f] || []); chipField(f).querySelector("input").value = ""; }
+  $("p-goals").value = [p.diet, ...(p.goals || [])].filter(Boolean).join(", "); $("p-notes").value = p.notes || "";
+  $("p-del").hidden = !id;
+  $("pdlg").showModal(); if (!id) $("p-name").focus();
+}
+$("p-cancel").onclick = () => $("pdlg").close();
+$("p-del").onclick = () => { people = people.filter(x => x.id !== editing); selected = selected.filter(x => x !== editing); save(); renderPeople(); syncGo(); $("pdlg").close(); };
+$("pform").addEventListener("submit", () => {
+  const p = people.find(x => x.id === editing) || {id: "p" + Date.now().toString(36), color: COLORS[people.length % COLORS.length]};
+  Object.assign(p, {name: $("p-name").value.trim(), age: Number($("p-age").value) || "", conditions: getChips("conditions"), medicines: getChips("medicines"),
+    allergies: getChips("allergies"), intolerances: getChips("intolerances"), diet: "", goals: $("p-goals").value.split(",").map(s => s.trim()).filter(Boolean), notes: $("p-notes").value.trim()});
+  if (!people.includes(p)){ people.push(p); if (selected.length < 3) selected.push(p.id); }
+  save(); renderPeople(); syncGo();
+});
+
+/* ---------- photo ---------- */
+function syncGo(){ $("go").disabled = busy || !image || !selected.length; $("go").textContent = selected.length > 1 ? "Can they eat this?" : selected.length ? `Can ${people.find(p => p.id === selected[0])?.name || "they"} eat this?` : "Pick who's eating"; }
+async function loadImage(src){
+  const img = new Image(); img.src = src; await img.decode();
+  const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = Object.assign(document.createElement("canvas"), {width: Math.round(img.naturalWidth * k), height: Math.round(img.naturalHeight * k)});
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  image = c.toDataURL("image/jpeg", 0.86);
+  $("ph-img").src = image; $("ph-img").hidden = false; $("ph-empty").hidden = true; $("photo").classList.add("has");
+  result = null; job = null; lastFoodsKey = ""; $("analysis").hidden = true; $("steps").hidden = true; renderFoods(null); renderVerdicts(null); syncGo();
+}
+const pick = f => { if (f && f.type.startsWith("image/")){ const u = URL.createObjectURL(f); loadImage(u).catch(() => status("Couldn't read that image", true)).finally(() => URL.revokeObjectURL(u)); } };
+$("file").onchange = e => pick(e.target.files[0]);
+$("cam").onchange = e => pick(e.target.files[0]);
+$("b-file").onclick = $("retake").onclick = () => $("file").click();
+$("b-cam").onclick = () => $("cam").click();
+$("photo").onclick = e => { if (!image && !busy && !e.target.closest("button")) $("file").click(); };
+["dragenter","dragover"].forEach(t => $("photo").addEventListener(t, e => { e.preventDefault(); $("photo").classList.add("drag"); }));
+["dragleave","drop"].forEach(t => $("photo").addEventListener(t, e => { e.preventDefault(); $("photo").classList.remove("drag"); }));
+$("photo").addEventListener("drop", e => pick(e.dataTransfer.files[0]));
+document.addEventListener("paste", e => { const f = [...(e.clipboardData?.files || [])][0]; if (f) pick(f); });
+$("samples").innerHTML = SAMPLES.map(([n, u]) => `<button type="button" class="chip" data-u="${u}">${esc(n)}</button>`).join("");
+$("samples").onclick = e => { const b = e.target.closest(".chip"); if (b && !busy) loadImage(b.dataset.u); };
+
+/* ---------- rendering ---------- */
+const N = ["kcal","carbs_g","sugar_g","fiber_g","protein_g","fat_g","sodium_mg","potassium_mg"];
+const NLAB = {kcal: ["kcal",""], carbs_g: ["carbs","g"], sugar_g: ["sugar","g"], fiber_g: ["fibre","g"], protein_g: ["protein","g"], fat_g: ["fat","g"], sodium_mg: ["sodium","mg"], potassium_mg: ["potassium","mg"]};
+let foodIdx = {};
+function renderFoods(r, opts = {}){
+  const foods = (r?.foods || []).filter(f => f && f.name);
+  foodIdx = {}; foods.forEach((f, i) => foodIdx[f.id] = i + 1);
+  if (!foods.length){ $("foods").innerHTML = `<li class="hint" style="padding:10px 0;text-align:left">${opts.reading ? "Looking at the plate…" : "The foods the model sees will appear here. Tap a name to correct it."}</li>`; $("totals").hidden = true; $("fcount").textContent = ""; $("caveats").innerHTML = ""; $("fix").classList.remove("on"); return; }
+  $("foods").innerHTML = foods.map((f, i) => `<li class="food"><span class="n">${i + 1}</span>
+      <input class="name" data-id="${esc(f.id)}" value="${esc(f.name)}" data-orig="${esc(f.name)}" aria-label="Food ${i + 1} name" ${busy ? "disabled" : ""}>
+      <span class="kc">${f.nutrients?.kcal != null ? fmt(f.nutrients.kcal) + " kcal" : ""}</span>
+      <span class="sub"><span class="conf ${esc(f.confidence)}">${esc(f.confidence || "")}</span>${esc(f.portion)}${f.seen ? " · " + esc(f.seen) : ""}</span></li>`).join("");
+  $("fcount").textContent = `${foods.length} item${foods.length === 1 ? "" : "s"}`;
+  const tot = Object.fromEntries(N.map(k => [k, foods.reduce((a, f) => a + (Number(f.nutrients?.[k]) || 0), 0)]));
+  $("totals").hidden = false;
+  $("totals").innerHTML = N.map(k => `<div><b>${fmt(tot[k])}${NLAB[k][1] ? `<small style="font-size:11px;font-weight:500"> ${NLAB[k][1]}</small>` : ""}</b><span>${NLAB[k][0]}${k === "kcal" ? " (est.)" : ""}</span></div>`).join("");
+  $("caveats").innerHTML = (r.caveats || []).filter(c => typeof c === "string").map(c => `<li>${esc(c)}</li>`).join("");
+}
+$("foods").addEventListener("input", e => { if (e.target.matches(".name")){ e.target.classList.toggle("edited", e.target.value.trim() !== e.target.dataset.orig); $("fix").classList.toggle("on", !!document.querySelector(".food .name.edited")); } });
+
+/* ---------- step-by-step check ---------- */
+// one check = steps: "plate" then one per person. Each step: waiting -> thinking -> writing -> done|failed
+let job = null;                 // {id, ids, steps:{}, from, offset, finished, error, stats}
+const JKEY = "canieat.job.v1";
+const openWhy = new Set();      // which "how it reasoned" panels the user opened
+const pname = id => (people.find(p => p.id === id) || {}).name || id;
+const tail = (t, n = 700) => { t = (t || "").replace(/\n{3,}/g, "\n\n").trimStart(); return t.length > n ? "…" + t.slice(-n).replace(/^\S*\s/, "") : t; };
+const stepState = st => st ? st.state : "waiting";
+const STLAB = {waiting: "Waiting", thinking: "Thinking", writing: "Writing", done: "Done", failed: "Failed"};
+function stepTime(st){
+  if (!st || st.start == null) return "";
+  const end = st.end ?? (job && !job.finished ? performance.now() / 1000 - job.offset : st.start);
+  return secs(Math.max(0, end - st.start));
+}
+
+function renderSteps(){
+  if (!job){ $("steps").hidden = true; return; }
+  const order = [["plate", "Plate"], ...job.ids.map(id => [id, pname(id)])];
+  const cur = order.findIndex(([k]) => ["thinking", "writing"].includes(stepState(job.steps[k])));
+  $("steps").hidden = false;
+  $("steps").innerHTML = order.map(([k, n], i) => `<span class="st s-${stepState(job.steps[k])}"><i></i>${esc(n)}</span>`).join('<span class="ar">→</span>') +
+    `<span class="note">${job.queued ? `In line · ${job.queued} ahead` : cur >= 0 ? `Step ${cur + 1} of ${order.length}` : job.finished ? "" : "Starting…"}</span>`;
+}
+
+function renderAnalysis(){
+  const st = job && job.steps.plate, el = $("analysis");
+  if (!st){ el.hidden = true; return; }
+  el.hidden = false;
+  const s = stepState(st), plate = st.result || (st.content && parsePartial(st.content)) || {};
+  el.className = "analysis s-" + s;
+  el.innerHTML = `<div class="stephead"><span class="num">1</span><span class="ttl">${st.corrected ? "Your corrected foods" : "Reading the plate"}</span>
+      <span class="sstate">${STLAB[s]}${st.start != null ? ` <time data-step="plate">${stepTime(st)}</time>` : ""}</span></div>
+    ${s === "thinking" || s === "writing" ? `<p class="lead">${s === "writing" ? "Listing the foods…" : "What it's looking at"}</p><div class="thought${s === "writing" ? " idle" : ""}"><div id="th-plate"></div></div>` : ""}
+    ${plate.summary ? `<p class="summary">${esc(plate.summary)}</p>` : ""}
+    ${st.reasoning && (s === "done" || s === "failed") ? `<details class="why" data-k="plate"${openWhy.has("plate") ? " open" : ""}><summary>How it read the photo</summary><div class="full">${esc(st.reasoning.trim())}</div></details>` : ""}`;
+  paintThought("plate");
+}
+
+function paintThought(k){
+  const el = $("th-" + k); if (!el || !job) return;
+  const st = job.steps[k];
+  el.textContent = tail(st.reasoning) || (st.state === "writing" ? "" : "…");
+}
+
+function cardHTML(id, v, st){
+  const p = people.find(x => x.id === id) || {id, name: id}, s = stepState(st), vv = normVerdict(v && v.verdict);
+  const foods = (job && job.steps.plate && job.steps.plate.result && job.steps.plate.result.foods) || (result && result.foods) || [];
+  const flags = ((v && v.flags) || []).filter(f => f && (f.why || f.about));
+  const inJob = !!job, waiting = inJob && s === "waiting";
+  const cls = vv || (s === "failed" ? "failed" : s === "thinking" || s === "writing" ? "thinking" : waiting ? "waiting" : "pending");
+  const big = vv ? `<b>${VWORD[vv]}</b><span class="pill">${vv === "yes" ? "OK" : vv === "adjust" ? "Adjust" : "Avoid"}</span>`
+    : `<b>${s === "thinking" ? "Thinking it through…" : s === "writing" ? "Writing…" : s === "failed" ? "No answer" : "Up next"}</b>`;
+  const live = s === "thinking" || (s === "writing" && !flags.length);
+  return `<article class="card ${cls}" data-id="${esc(id)}">
+    <div class="band"><span class="av ${esc(p.color)}">${esc(initial(p))}</span><span class="who">${esc(p.name)}<small>${esc(summary(p))}</small></span>
+      <div class="verdict">${big}${st && st.start != null ? `<span class="sstate" style="margin-left:auto;background:transparent"><time data-step="${esc(id)}">${stepTime(st)}</time></span>` : ""}</div>
+      ${v && v.headline ? `<p class="head">${esc(v.headline)}</p>` : ""}</div>
+    ${live ? `<div class="think"><p class="lead">${s === "writing" ? "Writing the answer…" : `Thinking about ${esc(p.name)}'s health`}</p><div class="thought${s === "writing" ? " idle" : ""}"><div id="th-${esc(id)}"></div></div></div>` : ""}
+    ${waiting && !vv ? `<div class="wait">${stepState(job.steps.plate) !== "done" ? "Starts once the plate is read." : "Starts after the person before."}</div>` : ""}
+    ${flags.length ? `<ul class="flags">${flags.map(f => { const lv = normLevel(f.level), n = foodIdx[f.food], fname = (foods.find(x => x.id === f.food) || {}).name;
+      return `<li class="flag ${lv}"><span class="ic">${lv === "avoid" ? "!" : lv === "ok" ? "✓" : "–"}</span>
+        <span class="t">${n ? `<span class="fn">${n}</span>` : ""}${esc(fname || f.food || "")}<span class="ab">${esc(f.about || "")}</span></span>
+        ${f.why ? `<p>${esc(f.why)}</p>` : ""}${f.swap ? `<p class="sw">${esc(f.swap)}</p>` : ""}</li>`; }).join("")}</ul>` : ""}
+    ${v && (v.good || []).length ? `<ul class="good">${v.good.filter(g => typeof g === "string").map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : ""}
+    ${st && st.reasoning && (s === "done" || s === "failed") ? `<div class="why"><details class="why" data-k="${esc(id)}"${openWhy.has(id) ? " open" : ""}><summary>How it reasoned${st.secs ? ` · ${secs(st.secs)}` : ""}</summary><div class="full">${esc(st.reasoning.trim())}</div></details></div>` : ""}
+  </article>`;
+}
+
+function renderVerdicts(r, opts = {}){
+  const ids = (job && job.ids) || opts.ids || selected;
+  if (!job && !r){ $("verdicts").style.setProperty("--n", 1); $("verdicts").innerHTML = `<div class="hint">${image ? "Press “Can they eat this?” to check the plate." : "Pick who's eating, add a photo, and press “Can they eat this?”"}</div>`; return; }
+  const byId = Object.fromEntries(((r && r.people) || []).filter(p => p && p.id).map(p => [p.id, p]));
+  $("verdicts").style.setProperty("--n", ids.length);
+  $("verdicts").innerHTML = ids.map(id => {
+    const st = job && job.steps[id];
+    const v = (st && (st.result || (st.content && parsePartial(st.content)))) || byId[id] || null;
+    return cardHTML(id, v, st);
+  }).join("");
+  ids.forEach(paintThought);
+}
+document.addEventListener("toggle", e => { const d = e.target; if (d.matches && d.matches("details.why")) d.open ? openWhy.add(d.dataset.k) : openWhy.delete(d.dataset.k); }, true);
+
+// cheap per-second clock for the running step
+setInterval(() => {
+  if (!job || job.finished) return;
+  document.querySelectorAll("time[data-step]").forEach(t => { const st = job.steps[t.dataset.step]; if (st && !st.end) t.textContent = stepTime(st); });
+  if (job.offset === undefined) return;
+  const cur = Object.entries(job.steps).find(([, st]) => st.state === "thinking" || st.state === "writing");
+  const total = mmss(Math.max(0, performance.now() / 1000 - job.offset));
+  if (job.queued) status(`Waiting for the model · ${job.queued} ahead`);
+  else status(cur ? `${cur[0] === "plate" ? "Reading the plate" : "Checking " + pname(cur[0])} · ${total}` : `Working · ${total}`);
+}, 500);
+
+let paintQueued = false, structural = false;
+function schedule(full){ structural = structural || full; if (paintQueued) return; paintQueued = true;
+  requestAnimationFrame(() => { paintQueued = false; const f = structural; structural = false; paint(f); }); }
+function currentResult(){
+  if (!job) return result;
+  const plate = (job.steps.plate && job.steps.plate.result) || {};
+  return {summary: plate.summary, foods: plate.foods || [], caveats: plate.caveats || [],
+          people: job.ids.map(id => job.steps[id] && job.steps[id].result ? {id, ...job.steps[id].result} : null).filter(Boolean)};
+}
+let lastFoodsKey = "";
+function paint(full){
+  renderSteps();
+  const ps = job.steps.plate;
+  const plate = ps && (ps.result || (ps.content && parsePartial(ps.content)));
+  const k = JSON.stringify(plate && plate.foods || null);
+  if (k !== lastFoodsKey){ lastFoodsKey = k; renderFoods(plate && plate.foods && plate.foods.length ? plate : null, {reading: !!ps && stepState(ps) !== "done"}); }
+  if (full){ renderAnalysis(); renderVerdicts(null); }
+  else { paintThought("plate"); job.ids.forEach(paintThought); }
+}
+
+/* ---------- run ---------- */
+function status(t, bad){ $("st").innerHTML = bad ? `<span class="err">${esc(t)}</span>` : esc(t); }
+function setBusy(on){ busy = on; document.body.classList.toggle("busy", on); $("engine").classList.toggle("live", on); syncGo(); $("recheck").disabled = on; document.querySelectorAll("#samples .chip").forEach(c => c.disabled = on); }
+
+function applyEvent(m){
+  if (m.el != null) job.offset = Math.min(job.offset ?? Infinity, performance.now() / 1000 - m.el);
+  if (m.i != null) job.from = m.i + 1;
+  const st = m.step && (job.steps[m.step] = job.steps[m.step] || {state: "waiting", reasoning: "", content: ""});
+  switch (m.t){
+    case "ping": return;
+    case "queued": job.queued = m.ahead; status(`Waiting for the model · ${m.ahead} ahead`); return schedule(true);
+    case "step":
+      job.queued = 0;
+      if (m.state === "start"){ st.state = "thinking"; st.start = m.el; }
+      else { st.state = m.state; st.end = m.el; if (m.step === "plate" && st.start == null) st.corrected = true; }
+      return schedule(true);
+    case "reasoning": st.reasoning += m.d; if (st.state !== "thinking"){ st.state = "thinking"; schedule(true); } return schedule(false);
+    case "content": { const was = st.content; st.content += m.d; if (st.state !== "writing"){ st.state = "writing"; return schedule(true); }
+      // re-render the card when a new field becomes readable
+      if (was.length >> 6 !== st.content.length >> 6) schedule(true); return; }
+    case "result": st.result = m.data; return schedule(true);
+    case "usage": st.secs = m.secs; st.usage = m.usage; return;
+    case "done": { const u = m.usage || {}, ct = u.completion_tokens || 0;
+      job.finished = true; job.stats = `${fmt(u.prompt_tokens)} in → ${fmt(ct)} out · ${(ct / Math.max(1, m.secs)).toFixed(1)} tok/s · total ${mmss(m.secs)}`;
+      return schedule(true); }
+    case "error": job.finished = true; job.error = m.msg; return schedule(true);
+  }
+}
+
+async function follow(){
+  // stream the job's events; reconnect (and replay what was missed) if the connection drops, e.g. phone locked
+  let tries = 0;
+  while (job && !job.finished){
+    try {
+      const r = await fetch(`/api/job/${job.id}?from=${job.from || 0}`, {cache: "no-store"});
+      if (r.status === 404){ job.finished = true; job.error = "This check is no longer on the server (it may have restarted). Please run it again."; break; }
+      if (!r.ok || !r.body) throw new Error("HTTP " + r.status);
+      tries = 0; const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+      while (true){
+        const {value, done} = await rd.read(); if (done) break;
+        buf += dec.decode(value, {stream: true});
+        let i; while ((i = buf.indexOf("\n\n")) >= 0){
+          const line = buf.slice(0, i); buf = buf.slice(i + 2);
+          if (!line.startsWith("data: ")) continue;
+          let m; try { m = JSON.parse(line.slice(6)); } catch(_){ continue; }
+          applyEvent(m);
+        }
+      }
+    } catch(err){
+      if (++tries > 1) status("Reconnecting… the check keeps running");
+      await new Promise(res => setTimeout(res, Math.min(8000, 800 * tries)));
+    }
+  }
+  finish();
+}
+
+function finish(){
+  if (!job) return;
+  const fin = currentResult();
+  paint(true);
+  if (job.error){ status("Stopped", true); $("stats").textContent = "Error: " + job.error; }
+  else { status("Done"); $("stats").textContent = job.stats || "done"; }
+  if (fin.foods.length) result = fin;
+  localStorage.removeItem(JKEY);
+  setBusy(false); lastFoodsKey = ""; paint(false);   // re-enable the food names for corrections
+}
+
+async function run(foodsOverride){
+  if (busy || !selected.length || (!image && !foodsOverride)) return;
+  const ids = selected.slice(), sendPeople = ids.map(id => { const {color, ...p} = people.find(x => x.id === id); return p; });
+  setBusy(true); status("Starting…"); $("stats").textContent = "Keeps running if you leave this page";
+  try {
+    const body = {people: sendPeople, endpoint: endpoint()};
+    if (foodsOverride) body.foods = foodsOverride; else body.image = image;
+    const r = await fetch("/api/check", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.job) throw new Error(j.error || `server returned ${r.status}`);
+    startJob({id: j.job, ids, from: 0});
+    try { localStorage.setItem(JKEY, JSON.stringify({id: j.job, ids, image: foodsOverride ? null : image, at: Date.now()})); } catch(_){ /* image too big for storage: resume still works without it */ }
+    if (matchMedia("(max-width:1099px)").matches) $("s-photo").scrollIntoView({behavior: "smooth", block: "start"});
+    follow();
+  } catch(err){ status("Couldn't start", true); $("stats").textContent = "Error: " + (err.message || err); setBusy(false); }
+}
+function startJob(j){
+  job = {id: j.id, ids: j.ids, from: j.from || 0, steps: {}, offset: undefined, finished: false};
+  lastFoodsKey = ""; openWhy.clear(); paint(true);
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && job && !job.finished) status("Catching up…"); });
+
+$("go").onclick = () => run();
+$("recheck").onclick = () => {
+  if (!result) return;
+  const names = Object.fromEntries([...document.querySelectorAll(".food .name")].map(i => [i.dataset.id, i.value.trim()]));
+  run(result.foods.map(f => { const nm = names[f.id] || f.name, ch = nm !== f.name;
+    return ch ? {id: f.id, name: nm, portion: f.portion, corrected: true} : {id: f.id, name: f.name, portion: f.portion, seen: f.seen, confidence: f.confidence, nutrients: f.nutrients}; }).filter(f => f.name));
+};
+
+/* ---------- model endpoint settings ---------- */
+const EPKEY = "canieat.endpoint";
+const pretty = id => /lingsante.*air/i.test(id) ? "Ling Sante 3.1 Air VL" : /lingsante.*flash/i.test(id) ? "Ling Sante 3.1 Flash" : String(id).split("/").pop();
+const PRESETS = [["vLLM / SGLang (local)", "http://127.0.0.1:8000/v1"], ["Ollama", "http://127.0.0.1:11434/v1"], ["LM Studio", "http://127.0.0.1:1234/v1"], ["llama.cpp", "http://127.0.0.1:8080/v1"], ["OpenRouter", "https://openrouter.ai/api/v1"]];
+function endpoint(){ try { return JSON.parse(localStorage.getItem(EPKEY) || "{}"); } catch(_){ return {}; } }
+function paintEngine(){
+  const ep = endpoint(), model = ep.model || meta.model || "";
+  $("eng-model").textContent = model ? pretty(model) : "No model set";
+  const where = ep.label || (ep.base_url ? (() => { try { return new URL(ep.base_url).host; } catch(_){ return ep.base_url; } })() : meta.hw || "");
+  $("eng-hw").textContent = where || "Click to set an endpoint";
+}
+function note(t, c = ""){ $("ep-note").textContent = t; $("ep-note").className = "note " + c; }
+function openSettings(){
+  const ep = endpoint();
+  $("ep-base").value = ep.base_url || ""; $("ep-key").value = ep.api_key || ""; $("ep-model").value = ep.model || ""; $("ep-label").value = ep.label || "";
+  $("ep-model").placeholder = meta.model || "lingsante-3.1-air-vl";
+  $("ep-base").placeholder = meta.has_default ? "Server default in use" : "https://api.example.com/v1";
+  note(meta.allow_client === false ? "This server only uses its own endpoint; settings here are ignored." : "Leave Base URL empty to use the server's default. The key is stored in this browser and sent only to this app's server, which relays the call.");
+  $("settings").showModal();
+}
+$("presets").innerHTML = PRESETS.map(([n, u]) => `<button type="button" class="chip" data-u="${esc(u)}">${esc(n)}</button>`).join("");
+$("presets").onclick = e => { const b = e.target.closest(".chip"); if (b){ $("ep-base").value = b.dataset.u; $("ep-base").focus(); } };
+$("engine").onclick = openSettings;
+$("ep-cancel").onclick = () => $("settings").close();
+$("ep-clear").onclick = () => { localStorage.removeItem(EPKEY); paintEngine(); $("settings").close(); };
+$("ep-load").onclick = async () => {
+  note("Asking the endpoint for its models…");
+  try {
+    const j = await (await fetch("/api/models", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({endpoint: {base_url: $("ep-base").value.trim(), api_key: $("ep-key").value.trim()}})})).json();
+    if (j.error) return note("This endpoint didn't list its models (" + j.error.slice(0, 90) + "). You can still type the model ID and save.", "bad");
+    $("ep-models").innerHTML = j.models.map(m => `<option value="${esc(m)}">`).join("");
+    if (!$("ep-model").value && j.models.length) $("ep-model").value = j.models.find(m => /lingsante.*air|vl|vision/i.test(m)) || j.models[0];
+    note(`Connected · ${j.models.length} model${j.models.length === 1 ? "" : "s"} available`, "ok");
+  } catch(err){ note("Could not reach this app's server: " + err.message, "bad"); }
+};
+$("setform").addEventListener("submit", e => {
+  const base = $("ep-base").value.trim();
+  if (base && !/^https?:\/\//.test(base)){ e.preventDefault(); return note("Base URL must start with http:// or https://", "bad"); }
+  const ep = {base_url: base, api_key: $("ep-key").value.trim(), model: $("ep-model").value.trim(), label: $("ep-label").value.trim()};
+  if (!ep.base_url && !ep.model && !ep.label) localStorage.removeItem(EPKEY); else localStorage.setItem(EPKEY, JSON.stringify(ep));
+  paintEngine();
+});
+
+/* ---------- boot ---------- */
+(async () => {
+  try { people = JSON.parse(localStorage.getItem(PKEY) || "null"); selected = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch(_){}
+  if (!Array.isArray(people) || !people.length){ people = await (await fetch("/people.json")).json(); selected = people.map(p => p.id).slice(0, 3); }
+  if (!Array.isArray(selected)) selected = [];
+  selected = selected.filter(id => people.some(p => p.id === id));
+  meta = await (await fetch("/api/meta")).json();
+  renderPeople(); paintEngine(); syncGo();
+  if (!meta.has_default && !endpoint().base_url) openSettings();
+  // resume a check that was running when the page was closed or the phone was locked
+  try {
+    const sv = JSON.parse(localStorage.getItem(JKEY) || "null");
+    if (sv && sv.id && Date.now() - sv.at < 3 * 3600e3){
+      if (sv.image){ image = sv.image; $("ph-img").src = image; $("ph-img").hidden = false; $("ph-empty").hidden = true; $("photo").classList.add("has"); }
+      sv.ids = sv.ids.filter(id => people.some(p => p.id === id));
+      if (sv.ids.length){ setBusy(true); status("Catching up…"); $("stats").textContent = "Keeps running if you leave this page"; startJob({id: sv.id, ids: sv.ids, from: 0}); follow(); }
+    } else localStorage.removeItem(JKEY);
+  } catch(_){ localStorage.removeItem(JKEY); }
+  window.__app = {run, loadImage, state: () => ({people, selected, result}), parsePartial, parseComplete, show: r => { job = null; result = r; renderFoods(r); renderVerdicts(r); }, job: () => job};
+})();
+</script>
+</body>
+</html>

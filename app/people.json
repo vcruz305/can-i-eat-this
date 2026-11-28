@@ -1,0 +1,14 @@
+[
+ {"id": "ernesto", "name": "Ernesto", "age": 79, "sex": "male", "color": "leaf",
+  "conditions": ["Type 2 diabetes", "Chronic kidney disease stage 3a", "High blood pressure", "Atrial fibrillation"],
+  "medicines": ["Warfarin 5 mg", "Metformin 1000 mg twice daily", "Lisinopril 20 mg", "Atorvastatin 40 mg"],
+  "allergies": ["Penicillin"], "intolerances": [], "diet": "", "goals": ["Keep blood sugar steady"], "notes": "Last potassium 4.8 (high end of normal)."},
+ {"id": "priya", "name": "Priya", "age": 31, "sex": "female", "color": "amber",
+  "conditions": ["Pregnant, 22 weeks", "Lactose intolerance"],
+  "medicines": ["Prenatal vitamin", "Levothyroxine 75 mcg"],
+  "allergies": [], "intolerances": ["Lactose"], "diet": "", "goals": [], "notes": ""},
+ {"id": "dana", "name": "Dana", "age": 52, "sex": "female", "color": "clay",
+  "conditions": ["Breast cancer, on chemotherapy (low white cell count)", "Celiac disease"],
+  "medicines": ["Chemotherapy (cycle 3)", "Ondansetron as needed"],
+  "allergies": ["Shellfish"], "intolerances": [], "diet": "Gluten-free", "goals": ["Keep weight up"], "notes": ""}
+]

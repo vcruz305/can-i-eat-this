@@ -1,0 +1,38 @@
+{
+ "verdict": "adjust",
+ "headline": "Sushi works but watch rice carbs, sodium, potassium, and steady vitamin K.",
+ "flags": [
+  {
+   "food": "f1",
+   "level": "limit",
+   "about": "diabetes carbs",
+   "why": "Sushi rice is refined and sugared; whole plate holds about 215 g carbs, spiking glucose.",
+   "swap": "Halve the pieces or choose sashimi, add vegetables."
+  },
+  {
+   "food": "f9",
+   "level": "limit",
+   "about": "blood pressure/CKD sodium",
+   "why": "Soy sauce plus eel and tamago sauces push sodium high, worsening blood pressure and CKD.",
+   "swap": "Skip soy sauce or use low-sodium tamari."
+  },
+  {
+   "food": "f8",
+   "level": "limit",
+   "about": "CKD potassium",
+   "why": "Fish and roe add potassium; your potassium is already at the upper end of normal.",
+   "swap": "Smaller portions, skip roe, avoid salt substitutes."
+  },
+  {
+   "food": "f1",
+   "level": "ok",
+   "about": "warfarin vitamin K",
+   "why": "Nori and garnish add small vitamin K; keep intake steady day to day.",
+   "swap": "Maintain the same amount every day."
+  }
+ ],
+ "good": [
+  "lean fish protein",
+  "no alcohol, lactose-free"
+ ]
+}

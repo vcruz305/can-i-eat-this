@@ -1,0 +1,24 @@
+{
+ "verdict": "avoid",
+ "headline": "Raw fish and roe pose listeria risk in pregnancy; choose cooked pieces only.",
+ "flags": [
+  {
+   "food": "f2",
+   "level": "avoid",
+   "about": "pregnancy listeria",
+   "why": "Raw fish carries listeria risk to the baby at 22 weeks.",
+   "swap": "Choose fully cooked ebi, tamago, unagi instead."
+  },
+  {
+   "food": "f8",
+   "level": "avoid",
+   "about": "pregnancy listeria",
+   "why": "Raw fish roe also carries listeria risk during pregnancy.",
+   "swap": "Skip roe; pick cooked items only."
+  }
+ ],
+ "good": [
+  "cooked shrimp, tamago, unagi are safe",
+  "naturally lactose-free"
+ ]
+}
