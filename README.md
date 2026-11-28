@@ -23,13 +23,13 @@ This is a demo of what a model can do, **not medical advice**. A photo can't sho
 
 ## Demo video
 
-[`docs/demo.mp4`](docs/demo.mp4) (1920×1080, 1 min 12 s): one sushi platter checked for three synthetic people with **Ling Sante 3.1 Air VL** (5.12 bpw quant) running locally on one DGX Spark, app and model on the same machine.
+[`docs/demo.mp4`](docs/demo.mp4) (1920×1080, 1 min 41 s): one sushi platter checked for three synthetic people with **Ling Sante 3.1 Air VL** (5.12 bpw quant) running locally on one DGX Spark, app and model on the same machine.
 
 - **Ernesto**, 79 (type 2 diabetes, kidney disease, lisinopril, warfarin): *With changes*. Skip the roe (sodium, potassium, phosphorus), halve the rice, go light on soy sauce.
-- **Priya**, 31 (22 weeks pregnant, lactose intolerant, levothyroxine): *Better not*. Raw fish and roe (listeria), tuna (mercury); choose the cooked pieces.
+- **Sam**, 36 (high cholesterol on atorvastatin, lactose intolerant): *Yes*. Plenty of fish for his cholesterol goal, and no dairy.
 - **Dana**, 52 (chemotherapy, celiac, shellfish allergy): *Better not*. Raw fish with a low white-cell count, shrimp and the molluscs for her shellfish allergy, possible gluten in the fried roll.
 
-Real run: 8 min 02 s for all four steps, 12,628 tokens in, 22,727 out (mostly reasoning), 47.1 tokens per second. In the video the thinking is shown 11–16× faster and the writing 2–6× faster, with a caption saying so; the page's own clocks show the real time.
+Real run: 6 min 59 s for all four steps, 12,624 tokens in, 19,920 out (mostly reasoning), 47.4 tokens per second. In the video the thinking is shown 7× faster and the writing 2× faster, with a caption saying so; the page's own clocks show the real time.
 
 ![Result for three people](docs/screenshot-result.png)
 
@@ -64,7 +64,7 @@ cd can-i-eat-this
 LING_BASE_URL=http://127.0.0.1:8000/v1 LING_MODEL=lingsante-3.1-air-vl python3 app/server.py
 ```
 
-Open http://127.0.0.1:8777. Three synthetic sample people are loaded the first time; edit them, remove them or add your own. Profiles stay in your browser.
+Open http://127.0.0.1:8777. Four synthetic sample people are loaded the first time (three selected); edit them, remove them or add your own. Profiles stay in your browser.
 
 On a phone, "Take photo" opens the camera. To reach the app from your phone, run it behind something like Tailscale or a reverse proxy with HTTPS (phones only allow the camera on HTTPS pages).
 
@@ -95,12 +95,13 @@ Calls go through the app's own server, so there are no browser CORS problems, an
 app/
   index.html     the whole UI (no build step)
   server.py      serves the UI and runs each check as a background job (Python standard library only)
-  people.json    three synthetic sample profiles
+  people.json    four synthetic sample profiles
   samples/       two openly licensed sample photos (see samples/CREDITS.md)
   fonts/         Fraunces, Instrument Sans, JetBrains Mono (SIL Open Font License)
 tools/
   fake_openai.py a fake OpenAI-compatible vision server for testing without a model
   qa_steps.py    browser test: step order, live thinking per person, resume after a reload, re-check, phone layout
+  try_people.py  runs one real check without a browser and prints the verdicts
   e2e.py         runs a sample plate through a real model in a browser and saves screenshots
   rec_plate.py   records a 1920×1080 demo (raw video + step timings)
   edit_plate.py  cuts the recording: real time for setup and results, captioned speed-ups for thinking
