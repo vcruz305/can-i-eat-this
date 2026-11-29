@@ -23,13 +23,13 @@ This is a demo of what a model can do, **not medical advice**. A photo can't sho
 
 ## Demo video
 
-[`docs/demo.mp4`](docs/demo.mp4) (1920×1080, 1 min 41 s): one sushi platter checked for three synthetic people with **Ling Sante 3.1 Air VL** (5.12 bpw quant) running locally on one DGX Spark, app and model on the same machine.
+[`docs/demo.mp4`](docs/demo.mp4) (1920×1080, 1 min 42 s): one sushi platter checked for three synthetic people with **Ling Sante 3.1 Air VL** (5.12 bpw quant) running locally on one DGX Spark, app and model on the same machine.
 
 - **Ernesto**, 79 (type 2 diabetes, kidney disease, lisinopril, warfarin): *With changes*. Skip the roe (sodium, potassium, phosphorus), halve the rice, go light on soy sauce.
 - **Sam**, 36 (high cholesterol on atorvastatin, lactose intolerant): *Yes*. Plenty of fish for his cholesterol goal, and no dairy.
 - **Dana**, 52 (chemotherapy, celiac, shellfish allergy): *Better not*. Raw fish with a low white-cell count, shrimp and the molluscs for her shellfish allergy, possible gluten in the fried roll.
 
-Real run: 6 min 59 s for all four steps, 12,624 tokens in, 19,920 out (mostly reasoning), 47.4 tokens per second. In the video the thinking is shown 7× faster and the writing 2× faster, with a caption saying so; the page's own clocks show the real time.
+Real run: 7 min 06 s for all four steps, 12,624 tokens in, 19,920 out (mostly reasoning), 46.7 tokens per second. In the video the thinking is shown 7× faster and the writing 2× faster, with a caption saying so; the page's own clocks show the real time.
 
 ![Result for three people](docs/screenshot-result.png)
 
