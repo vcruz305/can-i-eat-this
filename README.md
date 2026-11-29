@@ -97,7 +97,7 @@ app/
   server.py      serves the UI and runs each check as a background job (Python standard library only)
   people.json    four synthetic sample profiles
   samples/       two openly licensed sample photos (see samples/CREDITS.md)
-  fonts/         Fraunces, Instrument Sans, JetBrains Mono (SIL Open Font License)
+  fonts/         Archivo, JetBrains Mono (SIL Open Font License)
 tools/
   fake_openai.py a fake OpenAI-compatible vision server for testing without a model
   qa_steps.py    browser test: step order, live thinking per person, resume after a reload, re-check, phone layout

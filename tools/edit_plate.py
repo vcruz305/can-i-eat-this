@@ -36,7 +36,7 @@ with sync_playwright() as p:
     for k, t in labels.items():
         pg.set_content(f"""<html><head><style>{FONT_CSS}</style></head>
         <body style="margin:0;background:transparent;display:flex;justify-content:center;align-items:center;height:120px">
-        <div style="font:600 30px 'Instrument Sans';color:#fbf8f1;background:rgba(31,45,39,.93);padding:18px 30px;border-radius:16px;
+        <div style="font:800 30px 'Archivo';font-stretch:108%;color:#fff;background:rgba(23,26,34,.94);padding:18px 30px;border-radius:6px;
         box-shadow:0 10px 30px rgba(0,0,0,.18)">{t}</div></body></html>""")
         pg.wait_for_timeout(400)
         pg.screenshot(path=f"{rd}/labels/{k}.png", omit_background=True)
